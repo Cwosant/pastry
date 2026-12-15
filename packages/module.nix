@@ -26,6 +26,18 @@
           type = with lib.types; listOf path;
           default = [ ];
         };
+        default = lib.mkOption {
+          description = ''
+            name of the derivation or path to make the default derivation.
+            if `pastry.packages.paths` contains only one entry, it defaults to it.
+          '';
+          type = with lib.types; nullOr (either str path);
+          default =
+            let
+              paths = config.pastry.packages.paths;
+            in
+            if lib.length paths == 1 then builtins.elemAt paths 0 else null;
+        };
         specialArgs = lib.mkOption {
           description = "extra args to pass to the `callPackage` for each paths in `pastry.packages.paths`";
           type = with lib.types; either attrs (functionTo attrs);
@@ -46,10 +58,26 @@
             # expose our lib
             lib = pkgslib;
             # add the packages paths
-            packages = pkgslib.genPkgs {
-              inherit (cfg) paths;
-              args = if lib.isFunction cfg.specialArgs then cfg.specialArgs args else cfg.specialArgs;
-            };
+            packages =
+              let
+                specialArgs = if lib.isFunction cfg.specialArgs then cfg.specialArgs args else cfg.specialArgs;
+                genpkgs = pkgslib.genPkgs {
+                  inherit (cfg) paths;
+                  args = specialArgs;
+                };
+              in
+              # add default option
+              (lib.mkIf (cfg.default != null) {
+                default =
+                  if lib.isPath cfg.default then
+                    pkgs.callPackage cfg.default specialArgs
+                  else if genpkgs ? cfg.default then
+                    genpkgs.${cfg.default}
+                  else
+                    throw "cannot find default package ${cfg.default}";
+              })
+              # and possibly override with our packages
+              // genpkgs;
           };
       };
     };

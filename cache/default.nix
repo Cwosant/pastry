@@ -35,7 +35,9 @@
       ];
 
       options.pastry.cache = {
-        enable = lib.mkEnableOption "pastry cache support" // {default = true;};
+        enable = lib.mkEnableOption "pastry cache support" // {
+          default = true;
+        };
         flake = lib.mkOption {
           description = "flake path to automate reading from nixConfig";
           type = with lib.types; nullOr path;
@@ -46,12 +48,12 @@
       config = {
         flake = {
           lib = {
-          inherit readCache;
+            inherit readCache;
           };
           # only expose the substituters
           cache = cfg.substituters;
         };
-        pastry.cache.substituters = if (cfg.flake != null) then readCache cfg.flake else lib.mkDefault [];
+        pastry.cache.substituters = if (cfg.flake != null) then readCache cfg.flake else lib.mkDefault [ ];
       };
     };
 }
