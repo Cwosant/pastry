@@ -37,6 +37,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
       inputs.flake-compat.follows = "flake-compat";
     };
+
+    # better dev shell
+    devenv = {
+      url = "github:cachix/devenv";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
   };
   # dogfooding/catfooding, whatever you wanna call it.
   outputs = inputs: (import ./flake/mkflake.nix inputs) { } (import ./outputs.nix);

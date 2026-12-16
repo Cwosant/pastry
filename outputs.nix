@@ -4,6 +4,7 @@
 { inputs, ... }: {
   imports = [
     inputs.flake-parts.flakeModules.flakeModules
+    ./devenv
     ./cache
     ./flake
     ./fmt

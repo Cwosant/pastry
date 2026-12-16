@@ -1,4 +1,4 @@
-# lib/options.nix
+# cache/options.nix
 # declare the option so we can merge flake.lib
 { inputs, ... }:
 let

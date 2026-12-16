@@ -41,7 +41,12 @@
         flake = lib.mkOption {
           description = "flake path to automate reading from nixConfig";
           type = with lib.types; nullOr path;
-          default = null;
+          # try to default to the flake root defined globally
+          default =
+            let
+              root = lib.attrByPath [ "pastry" "flake" "root" ] null config;
+            in
+            if root != null then (root + "/flake.nix") else null;
         };
       };
 
