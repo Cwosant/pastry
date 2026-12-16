@@ -1,0 +1,9 @@
+# nix build
+result
+
+# devenv
+.devenv*
+devenv.local.nix
+
+# MacOS
+*.DS_Store
