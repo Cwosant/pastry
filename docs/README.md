@@ -14,7 +14,7 @@ Inspired by :
 ```
 inputs = {
 pastry = {
-  url = "github:MadMcCrow/pastry";
+  url = "github:Cwosant/pastry";
   inputs.nixpkgs.follows = "nixpkgs"; # always override my nixpkgs;
 };
 ...
