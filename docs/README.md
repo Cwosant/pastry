@@ -35,3 +35,12 @@ inputs.pastry = {
   };
 ```
 note that if flakes were sensible, this deduplication could be automatic or handled by a map function.
+
+
+## packages
+
+`flakeModules.packages` exposes packages as `perSystem.packages`.
+
+- `pastry.packages.paths`: files to `callPackage`. Each is exposed under its derivation name.
+- `pastry.packages.default`: a path or a package name. If `paths` has one entry, it is the default.
+- `pastry.packages.specialArgs`: extra arguments for `callPackage`. An attrset, or a function of the perSystem arguments.

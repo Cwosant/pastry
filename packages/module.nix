@@ -66,18 +66,17 @@
                   args = specialArgs;
                 };
               in
-              # add default option
-              (lib.mkIf (cfg.default != null) {
+              # the packages, plus the default if there is one
+              genpkgs
+              // lib.optionalAttrs (cfg.default != null) {
                 default =
                   if lib.isPath cfg.default then
                     pkgs.callPackage cfg.default specialArgs
-                  else if genpkgs ? cfg.default then
+                  else if genpkgs ? ${cfg.default} then
                     genpkgs.${cfg.default}
                   else
-                    throw "cannot find default package ${cfg.default}";
-              })
-              # and possibly override with our packages
-              // genpkgs;
+                    throw "cannot find default package ${toString cfg.default}";
+              };
           };
       };
     };
