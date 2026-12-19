@@ -11,5 +11,6 @@
     ./hooks
     ./lib
     ./packages
+    ./rust
   ];
 }
