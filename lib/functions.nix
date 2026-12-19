@@ -33,7 +33,7 @@ in
     listNixPkgs = root: lib.flatten (map (d: itree.leaves (root + "/${d}")) (listDir root));
 
     # list all child packages in a directory that are not the directory default
-    listImportChildren = dir: itree (i: i.matchNot "^${dir}/default\\.nix$") (i: i.leaves dir);
+    listImportChildren = dir: lib.filter (f: f != dir + "/default.nix") (itree.leaves dir);
 
     # generate an attributeSet of the form :
     # {
