@@ -31,34 +31,7 @@
     {
       imports = [
         ./options.nix
+        ./module.nix
         ../lib/options.nix
       ];
-
-      options.pastry.cache = {
-        enable = lib.mkEnableOption "pastry cache support" // {
-          default = true;
-        };
-        flake = lib.mkOption {
-          description = "flake path to automate reading from nixConfig";
-          type = with lib.types; nullOr path;
-          # try to default to the flake root defined globally
-          default =
-            let
-              root = lib.attrByPath [ "pastry" "flake" "root" ] null config;
-            in
-            if root != null then (root + "/flake.nix") else null;
-        };
-      };
-
-      config = {
-        flake = {
-          lib = {
-            inherit readCache;
-          };
-          # only expose the substituters
-          cache = cfg.substituters;
-        };
-        pastry.cache.substituters = if (cfg.flake != null) then readCache cfg.flake else lib.mkDefault [ ];
-      };
-    };
 }

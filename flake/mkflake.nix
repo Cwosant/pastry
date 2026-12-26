@@ -1,6 +1,7 @@
 # helper library for flake part
 # avoid writing endlessly the same glue code
 outer@{
+  self,
   flake-parts,
   nixpkgs,
   ...
@@ -25,6 +26,7 @@ flake-parts.lib.mkFlake
       ];
       # we could replace by "lib.systems.flakeExposed"
       # if we wanted to support better cross-compilation;
+      imports = builtins.attrValues self.flakeModules;
     }
     // (if (builtins.isFunction args) then (args top) else args)
   )

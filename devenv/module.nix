@@ -17,9 +17,7 @@ in
   imports = [ inputs.devenv.flakeModule ];
 
   options.pastry.devenv = {
-    enable = lib.mkEnableOption "pastry devenv support" // {
-      default = true;
-    };
+    enable = lib.mkEnableOption "pastry devenv support";
     path = lib.mkOption {
       description = "'devenv.nix' path to use";
       type = with lib.types; nullOr path;
