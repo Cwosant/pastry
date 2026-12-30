@@ -1,20 +1,11 @@
-# flake/module.nix
-# the flake-parts module for managing flakes
-# (Kinda meta)
+inputs :
 {
-  inputs,
-  ...
-}:
-let
-  inherit (inputs.nixpkgs) lib;
-in
-{
-  # just add the option
-  options.pastry.flake = {
-    root = lib.mkOption {
-      description = "path to root of flake";
-      type = with lib.types; nullOr path;
-      default = null;
-    };
-  };
+# add our options as import
+imports = [ ./options.nix ];
+
+ # provide lib functions
+ flake.lib = {
+   compat = import ./_compat.nix;
+   mkFlake = import ./_mkflake.nix inputs;
+ };
 }

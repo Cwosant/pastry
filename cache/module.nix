@@ -1,21 +1,34 @@
-# cache/options.nix
-# declare the option so we can merge flake.lib
-{ inputs, config, ... }:
+# cache/module.nix
+# flake-part module to expose the substituters
+{ config, lib, ... }:
 let
-  inherit (inputs.nixpkgs) lib;
+  # shortcut
   cfg = config.pastry.cache;
+  # read cache from nixConfig
+  readCache =
+    flake:
+    let
+      nixConf = (import flake).nixConfig;
+    in
+    lib.zipListsWith (a: b: {
+      url = a;
+      publicKey = b;
+    }) nixConf.extra-substituters nixConf.extra-trusted-public-keys;
 in
 {
-  # it will be deduplicated;
-  import [./options.nix];
+  # it will be deduplicated
+  imports = [
+    ./options.nix
+    ../lib/options.nix
+  ];
   config = lib.mkIf cfg.enable {
-   flake = {
-     lib = {
-       inherit readCache;
-     };
-     # only expose the substituters
-     cache = cfg.substituters;
-   };
-   pastry.cache.substituters = if (cfg.flake != null) then readCache cfg.flake else lib.mkDefault [ ];
- };
+    flake = {
+      lib = {
+        inherit readCache;
+      };
+      # only expose the substituters
+      cache = cfg.substituters;
+    };
+    pastry.cache.substituters = lib.mkIf (cfg.flake != null) (readCache cfg.flake);
+  };
 }

@@ -1,10 +1,12 @@
 # lib/default.nix
 # entrypoint : do imports
-_: {
-  imports = [
-    ./functions.nix
-    ./options.nix
-  ];
-  # expose as a flake module for consumers
-  flake.flakeModules.lib = ./options.nix;
+args :
+{
+  # self use
+  imports = [ ./options.nix ./module.nix ];
+
+  # expose options for consumer
+  flake.flakeModules.lib = _ : {
+      imports = [ ./options.nix ];
+  };
 }

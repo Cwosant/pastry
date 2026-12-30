@@ -1,31 +1,53 @@
 # fmt/module.nix
 # flake-part module to specify how to format the repository
-args@{ inputs, ... }:
+{
+  inputs,
+  config,
+  lib,
+  ...
+}:
 let
-  # import shared settings
-  treefmtConfig = import ./_treefmt.nix args;
+cfg = config.pastry.fmt;
+
+treefmt = {
+  # set it from our option
+  projectRootFile = cfg.flake;
+  # default treefmt config
+  programs = {
+      autocorrect.enable = true;
+      nixfmt.enable = true;
+      statix.enable = true;
+      deadnix = {
+        enable = false;
+        no-lambda-arg = false;
+        no-lambda-pattern-names = true;
+        no-underscore = true;
+      };
+      # default to false, because it causes double formatting
+      # TODO : find a workaround to avoid breaking checks
+      alejandra.enable = false;
+  };
+} // cfg.extraConfig;
 in
 {
-  # expose the formatter config
-  flake.flakeModules.fmt =
-    {
-      config,
-      lib,
-      ...
-    }:
-    {
-      options.pastry.fmt = {
-        enable = lib.mkEnableOption "pastry auto format" // {
-          default = true;
+  imports = [./options.nix]; # will be dedup
+  config = lib.mkIf cfg.enable {
+    perSystem =
+        {
+          pkgs,
+          lib,
+          ...
+        }:
+        {
+          inherit treefmt;
+          # add the formatter as a package
+          packages =
+            let
+              pkg = inputs.treefmt-nix.lib.mkWrapper pkgs treefmt;
+            in
+            lib.mkIf (lib.meta.availableOn pkgs.stdenvNoCC.hostPlatform.system pkg) {
+              fmt = pkg;
+            };
         };
-        extraConfig = lib.mkOption {
-          description = "treefmt per system config";
-          type = lib.types.deferredModule;
-        };
-      };
-      imports = [ inputs.treefmt-nix.flakeModule ];
-      config = lib.mkIf config.pastry.fmt.enable (treefmtConfig {
-        extraFmtConfig = config.pastry.fmt.extraConfig;
-      });
-    };
+  };
 }

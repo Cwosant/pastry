@@ -1,14 +1,24 @@
 # cache/options.nix
 # declare the option so we can merge flake.lib
-{ inputs, ... }:
+{ inputs, config, ... }:
 let
   # use the nixpkgs lib;
   inherit (inputs.nixpkgs) lib;
-
-  # reuse option types for both ourselves and flake module
-  cacheOption =
-    with lib;
-    mkOption {
+in
+{
+  options.pastry.cache = with lib; {
+    enable = mkEnableOption "pastry cache support";
+    flake = mkOption {
+      description = "flake path to automate reading from nixConfig";
+      type = with lib.types; nullOr path;
+      # try to default to the flake root defined globally
+      default =
+        let
+          root = lib.attrByPath [ "pastry" "flake" "root" ] null config;
+        in
+        if root != null then (root + "/flake.nix") else null;
+    };
+    substituters = mkOption {
       description = "Optional URL and public key configuration";
       type =
         with types;
@@ -26,20 +36,5 @@ let
         });
       default = null;
     };
-in
-{
-  options.pastry.cache = {
-    enable = lib.mkEnableOption "pastry cache support";
-    flake = lib.mkOption {
-      description = "flake path to automate reading from nixConfig";
-      type = with lib.types; nullOr path;
-      # try to default to the flake root defined globally
-      default =
-        let
-          root = lib.attrByPath [ "pastry" "flake" "root" ] null config;
-        in
-        if root != null then (root + "/flake.nix") else null;
-    };
-    substituters = cacheOption;
   };
 }

@@ -20,13 +20,16 @@ flake-parts.lib.mkFlake
     {
       # default to most common systems. avoid having all
       # linux architectures and freebsd support by default
+      # we could replace by "lib.systems.flakeExposed"
+      # if we wanted to slow down evaluation of flake show
       systems = [
         "x86_64-linux"
         "aarch64-darwin"
       ];
-      # we could replace by "lib.systems.flakeExposed"
-      # if we wanted to support better cross-compilation;
-      imports = builtins.attrValues self.flakeModules;
+      imports = [ builtins.attrValues self.flakeModules] ++ flake-parts.flakeModule;
     }
-    // (if (builtins.isFunction args) then (args top) else args)
+    // (
+      # allow to pass a function for arguments
+      if (builtins.isFunction args)
+      then (args top) else args)
   )
