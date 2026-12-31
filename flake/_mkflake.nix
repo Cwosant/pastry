@@ -10,13 +10,20 @@ let
   inherit (nixpkgs) lib;
 in
 # simple helper
-inputs: args:
+{ inputs, modules } :
+let
+  filtered = with lib; lists.partition isPath modules;
+  pathMods = filtered.right;
+  rawMods = filtered.wrong;
+  # args = if (builtins.isFunction args) then (args top) else args)
+in
 flake-parts.lib.mkFlake
   # pass all inputs to flake-parts
   { inputs = outer // inputs; }
   # top function
   (
     top:
+    lib.mkMerge ([
     {
       # default to most common systems. avoid having all
       # linux architectures and freebsd support by default
@@ -26,10 +33,11 @@ flake-parts.lib.mkFlake
         "x86_64-linux"
         "aarch64-darwin"
       ];
-      imports = [ builtins.attrValues self.flakeModules] ++ flake-parts.flakeModule;
+      # import this flake and your modules
+      imports = (builtins.attrValues self.flakeModules)
+      ++ [flake-parts.flakeModules.flakeModules]
+      ++ pathMods;
     }
-    // (
-      # allow to pass a function for arguments
-      if (builtins.isFunction args)
-      then (args top) else args)
+    # don't forget raw modules;
+    ] ++ rawMods)
   )

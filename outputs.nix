@@ -14,7 +14,6 @@ let
   pastryLib = (import ./lib/module.nix {inherit inputs;}).flake.lib;
   modules = pastryLib.listDirDefault ./.;
 in
-mkFlake inputs
-{
-  imports = modules;
+mkFlake {
+  inherit inputs modules;
 }
