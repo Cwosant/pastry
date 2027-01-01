@@ -2,7 +2,7 @@
 # TODO :
 #   move away from a flake-part module and instead
 #   write something that could be exposed as a non-flake output
-inputs :
+inputs:
 let
 
   inherit (inputs.nixpkgs) lib;
@@ -11,10 +11,16 @@ let
   #     imports = [ ./lib ];
   # }).flake.lib;
   inherit ((import ./lib/flake.nix inputs).flake.lib) mkFlake;
-  inherit ((import ./lib/functions.nix {inherit inputs;}).flake.lib) listDir;
+  inherit ((import ./lib/functions.nix { inherit inputs; }).flake.lib) listDir;
 
   # get our modules
-  modules = listDir ./.;
+  # We cannot use `listDir ./.` as it would try to import `docs`
+  modules = [
+    ./fmt
+    ./hooks
+    ./lib
+    ./packages
+  ];
 in
 mkFlake {
   inherit inputs modules;

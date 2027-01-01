@@ -46,11 +46,11 @@
 
     # rust support
     fenix = {
-          url = "github:nix-community/fenix";
-          inputs.nixpkgs.follows = "nixpkgs";
-        };
+      url = "github:nix-community/fenix";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
   };
   # dogfooding/catfooding, whatever you wanna call it.
-    outputs = args: import ./outputs.nix args;
+  outputs = args: import ./outputs.nix args;
 }

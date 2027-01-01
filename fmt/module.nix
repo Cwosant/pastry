@@ -7,13 +7,13 @@
   ...
 }:
 let
-cfg = config.pastry.fmt;
+  cfg = config.pastry.fmt;
 
-treefmt = {
-  # set it from our option
-  projectRootFile = cfg.flake;
-  # default treefmt config
-  programs = {
+  treefmt = {
+    # set it from our option
+    projectRootFile = cfg.flake;
+    # default treefmt config
+    programs = {
       autocorrect.enable = true;
       nixfmt.enable = true;
       statix.enable = true;
@@ -26,28 +26,29 @@ treefmt = {
       # default to false, because it causes double formatting
       # TODO : find a workaround to avoid breaking checks
       alejandra.enable = false;
-  };
-} // cfg.extraConfig;
+    };
+  }
+  // cfg.extraConfig;
 in
 {
-  imports = [./options.nix]; # will be dedup
+  imports = [ ./options.nix ]; # will be dedup
   config = lib.mkIf cfg.enable {
     perSystem =
-        {
-          pkgs,
-          lib,
-          ...
-        }:
-        {
-          inherit treefmt;
-          # add the formatter as a package
-          packages =
-            let
-              pkg = inputs.treefmt-nix.lib.mkWrapper pkgs treefmt;
-            in
-            lib.mkIf (lib.meta.availableOn pkgs.stdenvNoCC.hostPlatform.system pkg) {
-              fmt = pkg;
-            };
-        };
+      {
+        pkgs,
+        lib,
+        ...
+      }:
+      {
+        inherit treefmt;
+        # add the formatter as a package
+        packages =
+          let
+            pkg = inputs.treefmt-nix.lib.mkWrapper pkgs treefmt;
+          in
+          lib.mkIf (lib.meta.availableOn pkgs.stdenvNoCC.hostPlatform.system pkg) {
+            fmt = pkg;
+          };
+      };
   };
 }

@@ -16,7 +16,7 @@ in
     };
     flake = mkOption {
       description = "flake path to automate reading from nixConfig";
-      type = with types; nullOr path;
+      type = with types; nullOr (either path str);
       # try to default to the flake root defined globally
       default =
         let

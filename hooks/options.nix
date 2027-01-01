@@ -1,5 +1,5 @@
 # hooks/options.nix
-{lib, inputs, ...} :{
+{ lib, inputs, ... }: {
   options.pastry.gitHooks = with lib; {
     enable = mkEnableOption "installable git hooks";
     # TODO : move to perSystem option :

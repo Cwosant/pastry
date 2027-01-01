@@ -2,7 +2,11 @@
 # expose the flake module and import it ourselves
 { inputs, self, ... }:
 let
-  imports = [ inputs.treefmt-nix.flakeModule ./options.nix ./module.nix];
+  imports = [
+    inputs.treefmt-nix.flakeModule
+    ./options.nix
+    ./module.nix
+  ];
 in
 {
   # others :
@@ -11,6 +15,6 @@ in
   inherit imports;
   pastry.fmt = {
     enable = true;
-    flake = self + "flake.nix";
+    flake = "flake.nix";
   };
 }
