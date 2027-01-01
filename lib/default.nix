@@ -1,9 +1,10 @@
 # lib/default.nix
-# entrypoint : do imports
+# all of our helping functions.
+# module : add options for consumer
 args :
 {
-  # self use
-  imports = [ ./options.nix ./module.nix ];
+  # import all of our implementations
+  imports = [ ./flake.nix ./functions.nix ./options.nix ./persystem.nix ];
 
   # expose options for consumer
   flake.flakeModules.lib = _ : {
