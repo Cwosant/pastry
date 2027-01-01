@@ -3,22 +3,34 @@
 # often used patterns, and other shortcuts
 {
   inputs,
-  lib,
   ...
 }:
 let
+  # reuse
+  inherit (inputs.nixpkgs) lib;
+
   # shortcut
   itree = inputs.import-tree;
 
   # same logic is used by import-tree
-  isPrivate = name: builtins.match "^[. _].*" name != null;
+  isPrivate = path: builtins.match "^[. _].*" (baseNameOf path) != null;
+
+  # TODO : simplify :
+  filterDir =
+    dir: filter:
+    map (p: dir + "/${p}") (
+      builtins.attrNames
+        # we filter with dir to filter a path, not a string
+        (lib.filterAttrs (n: t: filter (dir + "/${n}") t) (builtins.readDir dir))
+    );
+
+  # base filter
+  dirFilter = n: t: t == "directory" && !isPrivate n;
 
   # list all non-private directories
-  listDir =
-    dir:
-    builtins.attrNames (
-      lib.filterAttrs (n: t: t == "directory" && !isPrivate n) (builtins.readDir dir)
-    );
+  listDir = dir: filterDir dir dirFilter;
+
+  listDirDefault = dir: filterDir dir (n: t: (dirFilter n t) && lib.pathExists (n + "/default.nix"));
 
   # get the name of a nix module
   modName = modPath: lib.unsafeDiscardStringContext (lib.removeSuffix ".nix" (baseNameOf modPath));
@@ -26,7 +38,13 @@ in
 {
   flake.lib = {
     # avoid recursivity, expose directly
-    inherit isPrivate listDir modName;
+    inherit
+      isPrivate
+      listDir
+      listDirDefault
+      filterDir
+      modName
+      ;
 
     # get all nix packages/modules in a directory
     # import-tree needs real paths, so root should be a path

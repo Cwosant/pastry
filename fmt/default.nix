@@ -1,8 +1,20 @@
-args@{ inputs, ... }:
-{
+# fmt/default.nix
+# expose the flake module and import it ourselves
+{ inputs, self, ... }:
+let
   imports = [
     inputs.treefmt-nix.flakeModule
-    ./self.nix # format this project
-    ./module.nix # format for other projects
+    ./options.nix
+    ./module.nix
   ];
+in
+{
+  # others :
+  flake.flakeModules.fmt = _: { inherit imports; };
+  # dogfood :
+  inherit imports;
+  pastry.fmt = {
+    enable = true;
+    flake = "flake.nix";
+  };
 }

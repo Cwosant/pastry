@@ -1,18 +1,18 @@
 # packages/default.nix
-# flake-parts imports
-{ inputs, ... }: {
-  # import our helper module
-  imports = [ ./module.nix ];
-
-  # add our lib under the system variant
-  perSystem =
-    args@{
-      pkgs,
-      lib,
-      ...
-    }:
-    {
-      # expose our lib
-      lib = import ./_lib.nix args;
-    };
+# expose the flake module and import it ourselves
+_:
+let
+  imports = [
+    ./module.nix
+    ./options.nix
+  ];
+in
+{
+  # self
+  inherit imports;
+  pastry.packages.enable = true;
+  # expose as a flake module for consumers
+  flake.flakeModules.packages = _: {
+    inherit imports;
+  };
 }

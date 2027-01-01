@@ -4,26 +4,14 @@
   inputs,
   ...
 }:
+let
+  imports = [
+    inputs.git-hooks-nix.flakeModule
+    ./module.nix
+    ./options.nix
+  ];
+in
 {
-  imports = [ inputs.git-hooks-nix.flakeModule ];
-  perSystem =
-    {
-      pkgs,
-      lib,
-      system,
-      ...
-    }:
-    {
-      pre-commit.settings.hooks = lib.mkIf false {
-        nixpkgs-fmt.enable = true;
-        # TODO :
-        update-flake = {
-          enable = false;
-          name = "update-packages";
-          description = "Run MyTool on all files in the project";
-          files = "\\.mtl$";
-          entry = "${pkgs.my-tool}/bin/mytoolctl";
-        };
-      };
-    };
+  inherit imports;
+  flake.flakeModules.hooks = _: { inherit imports; };
 }
