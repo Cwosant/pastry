@@ -3,6 +3,7 @@
 outer@{
   self,
   flake-parts,
+  import-tree,
   nixpkgs,
   ...
 }:
@@ -12,9 +13,12 @@ in
 # simple helper
 { inputs, modules } :
 let
-  filtered = with lib; lists.partition isPath modules;
-  pathMods = filtered.right;
-  rawMods = filtered.wrong;
+  mods = with lib; lists.partition isPath modules;
+  pathMods = with lib; lists.partition (p: (lib.pathExists (p + "/default.nix")) || lib.hasSuffix ".nix" p) mods.right;
+  dirMods = pathMods.right; # import with import-tree
+  nixMods = pathMods.wrong; # import directly
+  rawMods = mods.wrong;     # merge/eval directly
+
   # args = if (builtins.isFunction args) then (args top) else args)
 in
 flake-parts.lib.mkFlake
@@ -36,7 +40,8 @@ flake-parts.lib.mkFlake
       # import this flake and your modules
       imports = (builtins.attrValues self.flakeModules)
       ++ [flake-parts.flakeModules.flakeModules]
-      ++ pathMods;
+      ++ (import-tree dirMods)
+      ++ nixMods;
     }
     # don't forget raw modules;
     ] ++ rawMods)

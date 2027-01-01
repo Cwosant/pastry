@@ -24,14 +24,15 @@ let
     (lib.filterAttrs (n: t: filter (dir + "/${n}") t)
     (builtins.readDir dir)));
 
+  # base filter
+  dirFilter = n: t: t == "directory" && !isPrivate n;
+
   # list all non-private directories
-  listDir =
-    dir:
-    filterDir dir (n: t: t == "directory" && !isPrivate n);
+  listDir = dir: filterDir dir dirFilter;
 
   listDirDefault =
       dir:
-      filterDir dir (n: t: t == "directory" && !isPrivate n && lib.pathExists (n + "/default.nix"));
+      filterDir dir (n: t: (dirFilter n t) && lib.pathExists (n + "/default.nix"));
 
   # get the name of a nix module
   modName = modPath: lib.unsafeDiscardStringContext (lib.removeSuffix ".nix" (baseNameOf modPath));
@@ -39,7 +40,7 @@ in
 {
   flake.lib = {
     # avoid recursivity, expose directly
-    inherit isPrivate listDir listDirDefault modName;
+    inherit isPrivate listDir listDirDefault filterDir modName;
 
     # get all nix packages/modules in a directory
     # import-tree needs real paths, so root should be a path
