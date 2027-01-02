@@ -1,13 +1,16 @@
 # helper library for flake part
 # avoid writing endlessly the same glue code
-outer@{
-  self,
-  flake-parts,
-  import-tree,
-  nixpkgs,
-  ...
-}:
+# called with flake inputs (outputs.nix) or with module args (import-tree).
+# no `{ ... }` pattern : the module system would require every named argument.
+args:
 let
+  outer = args.inputs or args;
+  inherit (outer)
+    self
+    flake-parts
+    import-tree
+    nixpkgs
+    ;
   inherit (nixpkgs) lib;
 in
 {

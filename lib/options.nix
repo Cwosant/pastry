@@ -22,11 +22,16 @@ in
           default = null;
         };
       };
-      # option for pastry lib only
+      # option for pastry.lib
       lib = libOption;
     };
-    # option for users lib
+    # option for users lib having a root `lib`
     lib = libOption;
+
+    # `flake.lib` output (mergeable)
+    flake = inputs.flake-parts.lib.mkSubmoduleOptions {
+      lib = libOption;
+    };
 
     # option for perSystem lib
     perSystem = inputs.flake-parts.lib.mkPerSystemOption {
